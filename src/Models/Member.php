@@ -9,31 +9,29 @@ use Illuminate\Foundation\Auth\User;
 use Wsmallnews\Comment\Models\Concerns\BeReplyer;
 use Wsmallnews\Comment\Models\Concerns\Commenter;
 use Wsmallnews\Member\Enums\MemberStatus;
-use Wsmallnews\Preference\Models\Concerns\Preferencer;
-use Wsmallnews\Preference\Models\Concerns\Preferencer\Follower;
-use Wsmallnews\Preference\Models\Concerns\Preferencer\Liker;
-use Wsmallnews\Preference\Models\Concerns\Preferencer\Viewer;
+use Wsmallnews\Preference\Models\Concerns\HasFullPreferences;
 use Wsmallnews\Profile\Models\Concerns\Addressable;
 use Wsmallnews\Support\Casts\CounterCast;
+use Wsmallnews\Support\Concerns\IdentifiableSubject;
 use Wsmallnews\Support\Concerns\UserIdentifiable;
 use Wsmallnews\Support\Contracts\HasSnIdentifiable;
+use Wsmallnews\Support\Contracts\HasSnSubject;
 use Wsmallnews\Support\Models\Concerns\HasActivityLog;
+use Wsmallnews\Support\Models\Concerns\SiteBaseScope;
 use Wsmallnews\Support\Models\SupportModel;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 use Wsmallnews\User\Support\Utils as UserUtils;
 
-class Member extends SupportModel implements HasSnIdentifiable
+class Member extends SupportModel implements HasSnIdentifiable, HasSnSubject
 {
     use Addressable;
     use BeReplyer;
     use Commenter;
-    use Follower;
     use HasActivityLog;
-    use Liker;
-    use Preferencer;
+    use HasFullPreferences;
+    use IdentifiableSubject;
+    use SiteBaseScope;
     use SoftDeletes;
-    use UserIdentifiable;
-    use Viewer;
 
     protected $table = 'sn_members';
 
