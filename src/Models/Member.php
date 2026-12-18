@@ -13,11 +13,9 @@ use Wsmallnews\Preference\Models\Concerns\HasFullPreferences;
 use Wsmallnews\Profile\Models\Concerns\Addressable;
 use Wsmallnews\Support\Casts\CounterCast;
 use Wsmallnews\Support\Concerns\IdentifiableSubject;
-use Wsmallnews\Support\Concerns\UserIdentifiable;
 use Wsmallnews\Support\Contracts\HasSnIdentifiable;
 use Wsmallnews\Support\Contracts\HasSnSubject;
 use Wsmallnews\Support\Models\Concerns\HasActivityLog;
-use Wsmallnews\Support\Models\Concerns\SiteBaseScope;
 use Wsmallnews\Support\Models\SupportModel;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 use Wsmallnews\User\Support\Utils as UserUtils;
@@ -30,7 +28,6 @@ class Member extends SupportModel implements HasSnIdentifiable, HasSnSubject
     use HasActivityLog;
     use HasFullPreferences;
     use IdentifiableSubject;
-    use SiteBaseScope;
     use SoftDeletes;
 
     protected $table = 'sn_members';

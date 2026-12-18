@@ -18,6 +18,7 @@ use Wsmallnews\Member\Commands\MemberInstallCommand;
 use Wsmallnews\Member\Http\Middleware\EnsureMemberIsActive;
 use Wsmallnews\Member\Models\Member;
 use Wsmallnews\Member\Support\Utils;
+use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Support\Features\Modules\Module;
 use Wsmallnews\Support\Features\Modules\ModuleRegistry;
 use Wsmallnews\Support\Features\Site\Site;
@@ -25,6 +26,8 @@ use Wsmallnews\Support\Features\Site\SiteContext;
 
 class MemberServiceProvider extends PackageServiceProvider
 {
+    use RegistersSnConfig;
+
     public static string $name = 'sn-member';
 
     public static string $viewNamespace = 'sn-member';
@@ -33,7 +36,6 @@ class MemberServiceProvider extends PackageServiceProvider
     {
         $package->name(static::$name)
             ->hasCommands($this->getCommands())
-            ->hasConfigFile()
             ->hasMigrations($this->getMigrations())
             ->hasTranslations()
             ->hasViews(static::$viewNamespace);
@@ -41,6 +43,7 @@ class MemberServiceProvider extends PackageServiceProvider
 
     public function packageRegistered(): void
     {
+        $this->registerSnConfig();
         // 模块身份登记（ModuleRegistry 单一事实源：类反查/存在性校验/插件实例）
         ModuleRegistry::register(new Module(
             id: static::$name,

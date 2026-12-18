@@ -1,6 +1,6 @@
 ## Member 包（wsmallnews/member）
 
-`wsmallnews/member` 是会员管理插件，将 User 模型包装为会员实体，支持多租户、活动日志和 preference 集成（点赞/关注/浏览）。命名空间根为 `Wsmallnews\Member`，Blade 视图前缀为 `sn-member`，配置文件为 `config/sn-member.php`。
+`wsmallnews/member` 是会员管理插件，将 User 模型包装为会员实体，支持多租户、活动日志和 preference 集成（点赞/关注/浏览）。命名空间根为 `Wsmallnews\Member`，Blade 视图前缀为 `sn-member`，配置文件为 `config/sn/member.php`。
 
 ### 核心架构
 
@@ -82,7 +82,7 @@ $panel->resources([MemberResource::class]);
 
 ### 配置
 
-`config/sn-member.php`：
+`config/sn/member.php`：
 
 ```php
 return [
@@ -97,7 +97,6 @@ return [
             MemberResource::class,
         ],
     ],
-    'file_directory' => 'sn/member/',
 ];
 ```
 
@@ -111,7 +110,8 @@ return [
 | `getPanelRegister($type)` | 获取面板注册配置（pages/resources） |
 | `getModel(string $name, bool $shouldException = true)` | 获取配置的模型类名，`false` 时不抛异常 |
 | `getMemberModel()` | `getModel('member')` 快捷方式 |
-| `getFileDirectory(?string $type)` | 获取文件目录（自动追加日期） |
+
+上传目录统一调用 `Wsmallnews\Support\Support\Utils::getFileDirectory('member/avatars')`，路径为 `sn/{site}/member/avatars/{Ymd}`。
 
 ### 正确命名空间速查
 

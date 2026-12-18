@@ -17,12 +17,10 @@ class Utils
      */
     public static function getConfig(?string $name = null, mixed $default = null): mixed
     {
-        $config = config('sn-member');
+        $config = config('sn.member');
 
         return $name ? (data_get($config, $name) ?? $default) : $config;
     }
-
-
 
     /**
      * Get model class by name.
@@ -53,13 +51,4 @@ class Utils
         return static::getModel('member');
     }
 
-    /**
-     * Get file directory path with optional type and date.
-     *
-     * @param  string|null  $type  Directory type
-     */
-    public static function getFileDirectory(?string $type = null): string
-    {
-        return self::getConfig('file_directory', 'sn/member/') . ($type ? $type . '/' : '') . date('Ymd');
-    }
 }

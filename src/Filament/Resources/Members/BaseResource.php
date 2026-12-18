@@ -74,6 +74,6 @@ abstract class BaseResource extends Resource
      */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->scopeTenant();
+        return parent::getEloquentQuery()->tenant();
     }
 }
