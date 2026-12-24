@@ -50,5 +50,4 @@ class Utils
     {
         return static::getModel('member');
     }
-
 }
