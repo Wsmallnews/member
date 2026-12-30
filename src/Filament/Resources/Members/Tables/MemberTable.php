@@ -112,7 +112,8 @@ class MemberTable
 
     protected static function toggleStatusAction(): Action
     {
-        return ActionComponents::toggleAction(MemberStatus::class, 'status');
+        return ActionComponents::toggleAction(MemberStatus::class, 'status')
+            ->authorize('update');
     }
 
     // ========================= Bulk Actions =========================
@@ -135,7 +136,8 @@ class MemberTable
             ->icon(MemberStatus::Normal->getIcon())
             ->color(MemberStatus::Normal->getColor())
             ->modalHeading(__('sn-member::member.member_resource.action.bulk_enable'))
-            ->modalDescription(__('sn-member::member.member_resource.action.bulk_enable_description'));
+            ->modalDescription(__('sn-member::member.member_resource.action.bulk_enable_description'))
+            ->authorize('update');
     }
 
     protected static function bulkDisableAction(): BulkAction
@@ -156,6 +158,7 @@ class MemberTable
             ->icon(MemberStatus::Disabled->getIcon())
             ->color(MemberStatus::Disabled->getColor())
             ->modalHeading(__('sn-member::member.member_resource.action.bulk_disable'))
-            ->modalDescription(__('sn-member::member.member_resource.action.bulk_disable_description'));
+            ->modalDescription(__('sn-member::member.member_resource.action.bulk_disable_description'))
+            ->authorize('update');
     }
 }

@@ -2,9 +2,11 @@
 
 namespace Wsmallnews\Member\Models;
 
+use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Foundation\Auth\User;
 use Wsmallnews\Comment\Models\Concerns\BeReplyer;
 use Wsmallnews\Comment\Models\Concerns\Commenter;
@@ -20,9 +22,10 @@ use Wsmallnews\Support\Models\SupportModel;
 use Wsmallnews\Support\Support\Utils as SupportUtils;
 use Wsmallnews\User\Support\Utils as UserUtils;
 
-class Member extends SupportModel implements HasSnIdentifiable, HasSnSubject
+class Member extends SupportModel implements AuthorizableContract, HasSnIdentifiable, HasSnSubject
 {
     use Addressable;
+    use Authorizable;
     use BeReplyer;
     use Commenter;
     use HasActivityLog;

@@ -12,11 +12,13 @@ use UnitEnum;
 use Wsmallnews\Member\Filament\Resources\Members\Schemas\MemberForm;
 use Wsmallnews\Member\Filament\Resources\Members\Tables\MemberTable;
 use Wsmallnews\Member\Support\Utils;
+use Wsmallnews\Support\Filament\Concerns\HasPartition;
 use Wsmallnews\Support\Filament\Concerns\RequiresConfiguration;
 use Wsmallnews\Support\Filament\Resources\ResourceConfiguration;
 
 abstract class BaseResource extends Resource
 {
+    use HasPartition;
     use RequiresConfiguration;
 
     protected static ?string $configurationClass = ResourceConfiguration::class;

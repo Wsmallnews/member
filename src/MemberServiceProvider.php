@@ -21,6 +21,8 @@ use Wsmallnews\Member\Support\Utils;
 use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Support\Features\Modules\Module;
 use Wsmallnews\Support\Features\Modules\ModuleRegistry;
+use Wsmallnews\Support\Features\Permission\PermissionGroup;
+use Wsmallnews\Support\Features\Permission\PermissionRegistry;
 use Wsmallnews\Support\Features\Site\Site;
 use Wsmallnews\Support\Features\Site\SiteContext;
 
@@ -58,6 +60,15 @@ class MemberServiceProvider extends PackageServiceProvider
         Relation::enforceMorphMap([
             'sn-member' => Utils::getMemberModel(),
         ]);
+
+        $registry = $this->app->make(PermissionRegistry::class);
+
+        $registry->register(PermissionGroup::crud(
+            module: static::$name,
+            key: 'member',
+            label: fn (): string => __('sn-member::member.member_resource.plural_model_label'),
+            abilities: ['viewAny', 'view', 'update'],
+        ));
 
         // Asset Registration
         FilamentAsset::register(
