@@ -1,63 +1,64 @@
-# Wsmallnews system member modules
+# Wsmallnews Member
 
-[![Latest Version on Packagist](https://img.shields.io/packagist/v/wsmallnews/member.svg?style=flat-square)](https://packagist.org/packages/wsmallnews/member)
-[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/wsmallnews/member/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/wsmallnews/member/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/wsmallnews/member/fix-php-code-style-issues.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/wsmallnews/member/actions?query=workflow%3A"Fix+PHP+code+styling"+branch%3Amain)
-[![Total Downloads](https://img.shields.io/packagist/dt/wsmallnews/member.svg?style=flat-square)](https://packagist.org/packages/wsmallnews/member)
-
-
-
-This is where your description should go. Limit it to a paragraph or two. Consider adding a small example.
+Member management for Filament: wraps the User model as a tenant-aware member entity, with status enforcement and admin resource.
 
 ## Installation
 
-You can install the package via composer:
-
 ```bash
 composer require wsmallnews/member
-```
-
-> [!IMPORTANT]
-> If you have not set up a custom theme and are using Filament Panels follow the instructions in the [Filament Docs](https://filamentphp.com/docs/4.x/styling/overview#creating-a-custom-theme) first.
-
-After setting up a custom theme add the plugin's views to your theme css file or your app's css file if using the standalone packages.
-
-```css
-@source '../../../../vendor/wsmallnews/member/resources/**/*.blade.php';
-```
-
-You can publish and run the migrations with:
-
-```bash
 php artisan vendor:publish --tag="member-migrations"
 php artisan migrate
-```
-
-You can publish the config file with:
-
-```bash
 php artisan vendor:publish --tag="member-config"
 ```
 
-Optionally, you can publish the views using
+## Base Member model
 
-```bash
-php artisan vendor:publish --tag="member-views"
-```
+`Wsmallnews\Member\Models\Member` only provides the core member identity:
 
-This is the contents of the published config file:
+- `SupportModel` tenant scopes
+- `HasSnIdentifiable` / `HasSnSubject`
+- `HasActivityLog`, `IdentifiableSubject`, `SoftDeletes`
+- `user()` relation and `findOrCreate(User $user)`
+
+It intentionally does **not** include comment, preference or address traits. `member` itself only depends on `support`, `user` and `media`.
+
+## Custom Member model
+
+When your application needs comments, preferences or addresses, define your own model extending the base one and point `config/sn/member.php` at it:
 
 ```php
+namespace App\Models;
+
+use Wsmallnews\Comment\Models\Concerns\BeReplyer;
+use Wsmallnews\Comment\Models\Concerns\Commenter;
+use Wsmallnews\Member\Models\Member as BaseMember;
+use Wsmallnews\Preference\Models\Concerns\HasFullPreferences;
+use Wsmallnews\Profile\Models\Concerns\Addressable;
+
+class Member extends BaseMember
+{
+    use Addressable;
+    use BeReplyer;
+    use Commenter;
+    use HasFullPreferences;
+}
+```
+
+```php
+// config/sn/member.php
 return [
+    'models' => [
+        'member' => App\Models\Member::class,
+    ],
 ];
 ```
 
-## Usage
+Only install `wsmallnews/comment`, `wsmallnews/preference` or `wsmallnews/profile` when your app uses those capabilities. The member package resolves the configured model through `Utils::getMemberModel()` in auth projection, middleware, helpers and the admin resource; `current_member()` also checks the configured model.
 
-```php
-$member = new Wsmallnews\Member();
-echo $member->echoPhrase('Hello, Wsmallnews!');
-```
+## Helpers
+
+- `current_member()` — current site auth member, or `null`
+- `has_member()` — whether a current member exists
 
 ## Testing
 
@@ -69,19 +70,6 @@ composer test
 
 Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
 
-## Contributing
-
-Please see [CONTRIBUTING](.github/CONTRIBUTING.md) for details.
-
-## Security Vulnerabilities
-
-Please review [our security policy](.github/SECURITY.md) on how to report security vulnerabilities.
-
-## Credits
-
-- [smallnews](https://github.com/Wsmallnews)
-- [All Contributors](../../contributors)
-
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+MIT

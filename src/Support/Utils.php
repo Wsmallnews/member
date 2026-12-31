@@ -44,7 +44,7 @@ class Utils
     /**
      * Get Member model class.
      *
-     * @return string Models\Member
+     * @return class-string<Models\Member>
      */
     public static function getMemberModel(): string
     {

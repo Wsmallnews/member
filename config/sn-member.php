@@ -9,8 +9,10 @@ return [
     | Member Model
     |--------------------------------------------------------------------------
     |
-    | The model class to use for members. You can swap this for your own
-    | implementation as long as it extends the base Member model.
+    | The model class to use for members. The package only ships a base member
+    | model (identity/tenant/status). Define your own model extending it when
+    | you need comment, preference or address capabilities, then point this
+    | config at your model.
     |
     */
     'models' => [

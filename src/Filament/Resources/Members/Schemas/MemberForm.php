@@ -5,8 +5,10 @@ namespace Wsmallnews\Member\Filament\Resources\Members\Schemas;
 use Filament\Forms;
 use Filament\Schemas;
 use Filament\Schemas\Schema;
+use Wsmallnews\Media\Filament\Forms\FilePicker;
 use Wsmallnews\Member\Enums\MemberStatus;
 use Wsmallnews\Support\Filament\Forms\FormComponents;
+use Wsmallnews\Support\Support\Utils as SupportUtils;
 use Wsmallnews\User\Enums\Gender;
 
 class MemberForm
@@ -29,9 +31,13 @@ class MemberForm
                     ->warning()
                     ->columnSpanFull(),
 
-                FormComponents::plainImageUpload('avatar_url')
+                FilePicker::make('avatar_url')
                     ->label(__('sn-user::user.settings.profile.avatar'))
-                    ->avatar()
+                    ->directory(SupportUtils::getFileDirectory('user/avatars'))
+                    ->storageOnly()
+                    ->acceptImages()
+                    ->ratio(1)
+                    ->storePath()
                     ->columnSpanFull(),
 
                 // 不可编辑的 User 字段（disabled）

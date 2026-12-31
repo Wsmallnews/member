@@ -1,28 +1,44 @@
 ## Member 包（wsmallnews/member）
 
-`wsmallnews/member` 是会员管理插件，将 User 模型包装为会员实体，支持多租户、活动日志和 preference 集成（点赞/关注/浏览）。命名空间根为 `Wsmallnews\Member`，Blade 视图前缀为 `sn-member`，配置文件为 `config/sn/member.php`。
+`wsmallnews/member` 是会员管理插件，将 User 模型包装为会员实体，支持多租户、活动日志和状态校验。命名空间根为 `Wsmallnews\Member`，Blade 视图前缀为 `sn-member`，配置文件为 `config/sn/member.php`。
 
 ### 核心架构
 
-- **Member 模型**：继承 `SupportModel`，实现 `HasSnIdentifiable` 接口，通过 `user_id` 关联 User 模型
+- **Member 模型**：`Wsmallnews\Member\Models\Member` 继承 `SupportModel`，实现 `HasSnIdentifiable` / `HasSnSubject`，通过 `user_id` 关联 User 模型；只包含会员核心能力，**不内置**评论、偏好、地址等业务域 trait
 - **MemberResource**：Filament 资源，使用 `CanBeConfigured` 支持插件配置覆盖
 - **EnsureMemberIsActive 中间件**：会员状态校验，禁用时自动登出用户；身份解析由 `SiteContext` 完成
 
 ### Member 模型
 
-`Wsmallnews\Member\Models\Member` 继承 `SupportModel`，实现 `HasSnIdentifiable`：
+基础 `Wsmallnews\Member\Models\Member` 只提供会员身份、租户、状态、活动日志、User 关联等核心能力：
 
 ```php
-use Wsmallnews\Member\Models\Member;
-
-// 核心特性：
+// 基础模型核心特性：
 // - extends SupportModel（scopeTenant、snScope）
-// - implements HasSnIdentifiable（preference 包集成）
-// - use UserIdentifiable（自动映射 id/name/email/avatar_url）
+// - implements HasSnIdentifiable、HasSnSubject
 // - use HasActivityLog（活动日志）
-// - use Commenter + BeReplyer（评论系统集成）
-// - use Follower + Liker + Viewer（preference 互动）
+// - use IdentifiableSubject（身份主体契约）
 // - use SoftDeletes
+```
+
+**需要评论、偏好、地址功能时，必须在宿主应用中自定义 Member 模型**（继承基础模型并挂对应 trait），再配置 `sn.member.models.member` 指向它；不要假设基础 Member 自带 `comments()` / `likes()` / `addresses()`：
+
+```php
+namespace App\Models;
+
+use Wsmallnews\Comment\Models\Concerns\BeReplyer;
+use Wsmallnews\Comment\Models\Concerns\Commenter;
+use Wsmallnews\Member\Models\Member as BaseMember;
+use Wsmallnews\Preference\Models\Concerns\HasFullPreferences;
+use Wsmallnews\Profile\Models\Concerns\Addressable;
+
+class Member extends BaseMember
+{
+    use Addressable;
+    use BeReplyer;
+    use Commenter;
+    use HasFullPreferences;
+}
 ```
 
 **属性映射**：Member 本身不存储 name/email/avatar_url，通过 `Attribute` 从关联的 User 模型获取：
@@ -36,10 +52,11 @@ protected function name(): Attribute
 }
 ```
 
-**查找或创建**：
+**查找或创建**（始终解析配置模型，不写死基础类）：
 
 ```php
-$member = Member::findOrCreate($user);  // 自动处理 team_id
+$memberModel = \Wsmallnews\Member\Support\Utils::getMemberModel();
+$member = $memberModel::findOrCreate($user);  // 自动处理 team_id
 ```
 
 ### Member 资源
@@ -70,7 +87,7 @@ $panel->resources([MemberResource::class]);
 `Wsmallnews\Member\Http\Middleware\EnsureMemberIsActive`（别名 `sn-ensure-member-active`）已注册为 Livewire 持久中间件：
 
 - 只做状态校验：Member 被禁用时自动登出用户
-- 身份解析在 `SiteContext` 内完成：站点 `auth.user_type = member` 时，member 包通过 `SiteContext::registerAuthUser('member', ...)` 把 guard 用户投影成 Member（`Member::findOrCreate`），结果按请求缓存
+- 身份解析在 `SiteContext` 内完成：站点 `auth.user_type = member` 时，member 包通过 `SiteContext::registerAuthUser('member', ...)` 把 guard 用户投影成 `Utils::getMemberModel()` 解析出的模型（`$memberModel::findOrCreate($user)`），结果按请求缓存
 - 面板 / console 没有站点，中间件直接跳过（组件通过 props 接收用户）
 
 ### 辅助函数
@@ -87,7 +104,7 @@ $panel->resources([MemberResource::class]);
 ```php
 return [
     'models' => [
-        'member' => Models\Member::class,  // 可替换模型
+        'member' => App\Models\Member::class,  // 自定义模型，必须继承基础 Member
     ],
     'panel_register' => [
         'global_default' => [
@@ -111,13 +128,14 @@ return [
 | `getModel(string $name, bool $shouldException = true)` | 获取配置的模型类名，`false` 时不抛异常 |
 | `getMemberModel()` | `getModel('member')` 快捷方式 |
 
-上传目录统一调用 `Wsmallnews\Support\Support\Utils::getFileDirectory('member/avatars')`，路径为 `sn/{site}/member/avatars/{Ymd}`。
+头像与 User 共用字段，上传目录统一调用 `Wsmallnews\Support\Support\Utils::getFileDirectory('user/avatars')`，路径为 `sn/{site}/user/avatars/{Ymd}`；表单使用 `FilePicker->storageOnly()->storePath()`，读取统一走 `media_url()`。
 
 ### 正确命名空间速查
 
 | 类别 | 命名空间 |
 |---|---|
-| Member 模型 | `Wsmallnews\Member\Models\Member` |
+| 基础 Member 模型 | `Wsmallnews\Member\Models\Member` |
+| 自定义 Member 模型（宿主） | `App\Models\Member`（继承基础模型并按需组合 trait） |
 | MemberResource | `Wsmallnews\Member\Filament\Resources\Members\MemberResource` |
 | BaseResource | `Wsmallnews\Member\Filament\Resources\Members\BaseResource` |
 | MemberStatus | `Wsmallnews\Member\Enums\MemberStatus` |
@@ -127,6 +145,8 @@ return [
 | ServiceProvider | `Wsmallnews\Member\MemberServiceProvider` |
 
 ### 常见错误
+
+- **基础 Member 没有评论/偏好/地址 trait**：要使用这些功能，先在宿主定义自定义模型并配置 `sn.member.models.member`，否则 `$member->comments()` / `$member->like()` / `$member->addresses()` 都不存在。
 
 - **Member 不存储 name/email/avatar_url**，这些属性从关联的 User 模型获取。确保 User 模型存在这些字段。
 - **`CanPagination` 已包含 `WithPagination`**，不要在 Livewire 组件中重复 `use WithPagination`。

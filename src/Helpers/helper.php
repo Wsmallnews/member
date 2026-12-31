@@ -1,6 +1,7 @@
 <?php
 
 use Wsmallnews\Member\Models\Member;
+use Wsmallnews\Member\Support\Utils;
 use Wsmallnews\Support\Features\Site\SiteContext;
 
 if (! function_exists('has_member')) {
@@ -20,7 +21,8 @@ if (! function_exists('current_member')) {
     function current_member(): ?Member
     {
         $user = app(SiteContext::class)->getAuthUser();
+        $memberModel = Utils::getMemberModel();
 
-        return $user instanceof Member ? $user : null;
+        return $user instanceof $memberModel ? $user : null;
     }
 }

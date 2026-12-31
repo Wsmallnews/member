@@ -16,7 +16,6 @@ use Spatie\LaravelPackageTools\Package;
 use Spatie\LaravelPackageTools\PackageServiceProvider;
 use Wsmallnews\Member\Commands\MemberInstallCommand;
 use Wsmallnews\Member\Http\Middleware\EnsureMemberIsActive;
-use Wsmallnews\Member\Models\Member;
 use Wsmallnews\Member\Support\Utils;
 use Wsmallnews\Support\Concerns\RegistersSnConfig;
 use Wsmallnews\Support\Features\Modules\Module;
@@ -97,7 +96,13 @@ class MemberServiceProvider extends PackageServiceProvider
         SiteContext::registerAuthUser('member', function (Site $site, string $guard) {
             $user = Auth::guard($guard)->user();
 
-            return $user === null ? null : Member::findOrCreate($user);
+            if ($user === null) {
+                return null;
+            }
+
+            $memberModel = Utils::getMemberModel();
+
+            return $memberModel::findOrCreate($user);
         });
 
         $this->app['router']->aliasMiddleware('sn-ensure-member-active', EnsureMemberIsActive::class);

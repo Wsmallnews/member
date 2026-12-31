@@ -8,11 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\Access\Authorizable;
 use Illuminate\Foundation\Auth\User;
-use Wsmallnews\Comment\Models\Concerns\BeReplyer;
-use Wsmallnews\Comment\Models\Concerns\Commenter;
 use Wsmallnews\Member\Enums\MemberStatus;
-use Wsmallnews\Preference\Models\Concerns\HasFullPreferences;
-use Wsmallnews\Profile\Models\Concerns\Addressable;
 use Wsmallnews\Support\Casts\CounterCast;
 use Wsmallnews\Support\Concerns\IdentifiableSubject;
 use Wsmallnews\Support\Contracts\HasSnIdentifiable;
@@ -24,12 +20,8 @@ use Wsmallnews\User\Support\Utils as UserUtils;
 
 class Member extends SupportModel implements AuthorizableContract, HasSnIdentifiable, HasSnSubject
 {
-    use Addressable;
     use Authorizable;
-    use BeReplyer;
-    use Commenter;
     use HasActivityLog;
-    use HasFullPreferences;
     use IdentifiableSubject;
     use SoftDeletes;
 

@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 use Wsmallnews\Member\Enums\MemberStatus;
-use Wsmallnews\Member\Models\Member;
+use Wsmallnews\Member\Support\Utils;
 use Wsmallnews\Support\Features\Site\SiteContext;
 
 /**
@@ -30,8 +30,9 @@ class EnsureMemberIsActive
         }
 
         $member = $context->getAuthUser();
+        $memberModel = Utils::getMemberModel();
 
-        if ($member instanceof Member && $member->status !== MemberStatus::Normal) {
+        if ($member instanceof $memberModel && $member->status !== MemberStatus::Normal) {
             Auth::guard($context->getGuard())->logout();
 
             // The identity is gone from this request onward: drop the cached one.
